@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}CoalReport AI — Turning Mining Data into Meaningful Insights{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/landing.css' %}">{% endblock %}
+
+{% block content %}
+<header class="public-header">
+  <a href="{% url 'reporting:landing' %}" class="row" aria-label="CoalReport AI home">
+    <img src="{% static 'img/logo-mark.svg' %}" alt="CoalReport AI" class="brand-logo">
+    <span class="brand-name">CoalReport AI</span>
+  </a>
+  <nav class="public-nav" id="publicNav" aria-label="Primary navigation">
+    <a href="#home">Home</a>
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#about">About</a>
+  </nav>
+  <div class="public-actions">
+    <button type="button" class="icon-btn mobile-nav-toggle" id="publicNavToggle" aria-label="Toggle navigation"><i data-lucide="menu" class="icon"></i></button>
+    {% if request.user.is_authenticated %}
+      <a href="{% url 'reporting:dashboard' %}" class="btn btn-outline">Dashboard</a>
+    {% else %}
+      <a href="{% url 'reporting:login' %}" class="btn btn-outline">Log in</a>
+    {% endif %}
+    <a href="{% if request.user.is_authenticated %}{% url 'reporting:dataset_upload' %}{% else %}{% url 'reporting:register' %}{% endif %}" class="btn btn-primary">Get Started</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="hero-inner">
+      <div>
+        <p class="hero-kicker">For mining and geological teams</p>
+        <h1>Turn Mining Data Into <span>Meaningful Insights.</span></h1>
+        <p class="lead">Analyze mining datasets, discover important patterns and generate professional reports with AI-powered assistance.</p>
+        <div class="hero-actions">
+          <a href="{% if request.user.is_authenticated %}{% url 'reporting:dataset_upload' %}{% else %}{% url 'reporting:register' %}{% endif %}" class="btn btn-primary btn-lg">Get Started <i data-lucide="arrow-right" class="icon"></i></a>
+          <a href="#features" class="btn btn-outline btn-lg">Explore Features</a>
+        </div>
+      </div>
+      <div class="hero-visual" role="img" aria-label="Preview of a coal production analysis showing four mines compared against recorded production values">
+        <div class="hero-window-bar"><i></i><i></i><i></i></div>
+        <div class="preview-head">
+          <span class="preview-title">Production by mine</span>
+          <span class="meta">Fictional sample · June 2024</span>
+        </div>
+        <div class="preview-rows">
+          <div class="preview-row"><span class="preview-label">Saruberia</span><progress class="preview-bar bar-accent" max="100" value="100"></progress><span class="preview-value meta">159,800</span></div>
+          <div class="preview-row"><span class="preview-label">Bharatpur</span><progress class="preview-bar bar-neutral" max="100" value="86"></progress><span class="preview-value meta">137,900</span></div>
+          <div class="preview-row"><span class="preview-label">Jharia</span><progress class="preview-bar bar-neutral" max="100" value="78"></progress><span class="preview-value meta">124,100</span></div>
+          <div class="preview-row"><span class="preview-label">Kalinga</span><progress class="preview-bar bar-neutral" max="100" value="68"></progress><span class="preview-value meta">109,200</span></div>
+        </div>
+        <div class="preview-foot"><span class="state-dot state-complete"></span><span class="state-label">Analysis complete · 24 records · 6 columns</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-inner">
+      <div class="section-head">
+        <span class="eyebrow">Capabilities</span>
+        <h2>From spreadsheet to checked report</h2>
+        <p>Upload a dataset and let the platform handle the repetitive work, from statistics to a structured document.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="card feature-card card-hover">
+          <i data-lucide="table-2" class="icon feature-icon"></i>
+          <h3>Intelligent Data Analysis</h3>
+          <p>Rows, columns, missing cells, duplicates and IQR outlier flags computed from your file.</p>
+        </article>
+        <article class="card feature-card card-hover">
+          <i data-lucide="scan-line" class="icon feature-icon"></i>
+          <h3>AI-Powered Insights</h3>
+          <p>Interpretations of computed statistics, with a statistical fallback when the model is unavailable.</p>
+        </article>
+        <article class="card feature-card card-hover">
+          <i data-lucide="chart-no-axes-combined" class="icon feature-icon"></i>
+          <h3>Interactive Analytics</h3>
+          <p>Charts drawn from your values. No invented figures and no placeholder data.</p>
+        </article>
+        <article class="card feature-card card-hover">
+          <i data-lucide="file-text" class="icon feature-icon"></i>
+          <h3>Automated PDF Reports</h3>
+          <p>Eight sections with tables, charts, findings and page numbers, ready to download.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="how-it-works">
+    <div class="section-inner">
+      <div class="section-head">
+        <span class="eyebrow">Workflow</span>
+        <h2>Four steps to a report</h2>
+        <p>Designed for teams that need repeatable reporting without manual spreadsheet work.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="card step-card card-hover"><div class="step-number">01</div><h3>Upload your dataset</h3><p>Drag and drop a CSV or XLSX file. The platform validates and previews it.</p></article>
+        <article class="card step-card card-hover"><div class="step-number">02</div><h3>Analyze your data</h3><p>Statistics, missing values, duplicates and IQR flags are calculated automatically.</p></article>
+        <article class="card step-card card-hover"><div class="step-number">03</div><h3>Generate AI insights</h3><p>Observations are written from computed facts, or from statistics alone if AI is offline.</p></article>
+        <article class="card step-card card-hover"><div class="step-number">04</div><h3>Download your report</h3><p>Export a structured PDF with charts, observations and suggestions for review.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="section-inner about-band">
+      <div>
+        <span class="eyebrow">About</span>
+        <h2>A reporting workspace for mining data</h2>
+        <p>CoalReport AI analyses geological, production, quality and equipment spreadsheets. It calculates figures from your own files, flags data that deserves attention and produces documents for internal review.</p>
+        <p>This is an analytical aid, not a replacement for geological experts or mining engineers. Verify findings against source records.</p>
+        <div class="about-note"><i data-lucide="info" class="icon"></i> Independent project. No affiliation with, endorsement by, or access to datasets of the Ministry of Coal or CMPDI.</div>
+      </div>
+      <div class="card card-body">
+        <h3 class="mb-4">Try the workflow</h3>
+        <p class="text-muted text-small">Download fictional demo files, then upload one to see the full analysis.</p>
+        <a href="{% url 'reporting:download_sample' 'production' %}" class="sample-card"><span><span class="sample-name">Coal production</span><br><span class="sample-desc">Mines, months, targets, overburden</span></span><i data-lucide="download" class="icon"></i></a>
+        <a href="{% url 'reporting:download_sample' 'quality' %}" class="sample-card"><span><span class="sample-name">Coal quality</span><br><span class="sample-desc">Ash, moisture, sulphur, calorific value</span></span><i data-lucide="download" class="icon"></i></a>
+        <a href="{% url 'reporting:download_sample' 'equipment' %}" class="sample-card"><span><span class="sample-name">Equipment performance</span><br><span class="sample-desc">Hours, downtime, maintenance counts</span></span><i data-lucide="download" class="icon"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt cta-band">
+    <div class="section-inner">
+      <h2>Open your workspace</h2>
+      <p>Create an account to analyse your first dataset.</p>
+      <a href="{% if request.user.is_authenticated %}{% url 'reporting:dataset_upload' %}{% else %}{% url 'reporting:register' %}{% endif %}" class="btn btn-primary btn-lg">Get Started <i data-lucide="arrow-right" class="icon"></i></a>
+    </div>
+  </section>
+</main>
+
+<footer class="public-footer">
+  <div class="footer-grid">
+    <div>
+      <p class="brand-name">CoalReport AI</p>
+      <p>Turning Mining Data into Meaningful Insights. An independent analytical and reporting assistant for mining teams.</p>
+    </div>
+    <div><h4>Product</h4><a href="#features">Features</a><a href="#how-it-works">How It Works</a><a href="#about">About</a></div>
+    <div><h4>Account</h4><a href="{% url 'reporting:login' %}">Log in</a><a href="{% url 'reporting:register' %}">Get Started</a></div>
+    <div><h4>Built With</h4><p>Django · Pandas · NumPy<br>Chart.js · Gemini · ReportLab</p></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© {% now "Y" %} CoalReport AI. All rights reserved.</span>
+    <span>Independent project — no government affiliation or endorsement.</span>
+  </div>
+</footer>
+{% endblock %}

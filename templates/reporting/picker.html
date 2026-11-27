@@ -1,0 +1,35 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}{{ title }} — CoalReport AI{% endblock %}
+{% block breadcrumb %}<strong>{{ title }}</strong>{% endblock %}
+{% block page_content %}
+
+<div class="page-heading">
+  <h1>{{ title }}</h1>
+  <p>{{ subtitle }}</p>
+</div>
+
+{% if datasets %}
+<section class="card">
+  <div class="card-body">
+    {% for dataset in datasets %}
+    <div class="list-row">
+      <span class="list-icon"><i data-lucide="{{ icon }}" class="icon"></i></span>
+      <div class="grow">
+        <div class="list-title">{{ dataset.name }}</div>
+        <div class="list-meta">{{ dataset.record_count }} records · {{ dataset.column_count }} columns · {{ dataset.get_analysis_status_display }}</div>
+      </div>
+      <a href="{% url 'reporting:'|add:action dataset.pk %}" class="btn btn-primary btn-sm">Open <i data-lucide="arrow-right" class="icon icon-sm"></i></a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<div class="card empty-state">
+  <div class="empty-icon"><img src="{% static 'img/logo-mark.svg' %}" alt="" class="empty-logo"></div>
+  <h3>No datasets available</h3>
+  <p>Upload a dataset first to use {{ title|lower }}.</p>
+  <a href="{% url 'reporting:dataset_upload' %}" class="btn btn-primary">Upload dataset</a>
+</div>
+{% endif %}
+{% endblock %}

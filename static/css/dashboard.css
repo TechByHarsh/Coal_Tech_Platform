@@ -1,0 +1,51 @@
+/* Dashboard */
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); margin-bottom: var(--space-6); }
+.stat-card { padding: var(--space-5); }
+.stat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
+.stat-icon { color: var(--color-muted); }
+.stat-label { font-family: var(--font-mono); font-size: 12px; color: var(--color-muted); }
+.stat-value { font-family: var(--font-sans); font-size: 32px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat-value.small-value { font-size: 20px; font-variant-numeric: normal; }
+.stat-foot { font-size: 12px; color: var(--color-muted); margin-top: var(--space-2); }
+
+.dash-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4); }
+.dash-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin-bottom: var(--space-4); }
+.welcome-banner {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 2px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+.welcome-banner h1 { font-size: 24px; margin-bottom: var(--space-1); }
+.welcome-banner p { color: var(--color-muted); margin: 0; font-size: 13px; }
+.welcome-actions { display: flex; gap: var(--space-3); flex-shrink: 0; }
+.welcome-banner .btn-outline { background: var(--color-surface); color: var(--color-text); border-color: var(--color-border); }
+
+.list-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+.list-row:last-child { border-bottom: 0; }
+.list-icon { width: 18px; display: grid; place-items: center; color: var(--color-muted); flex-shrink: 0; }
+.list-title { font-size: 13px; font-weight: 500; color: var(--color-text); }
+.list-meta { font-size: 12px; color: var(--color-muted); }
+.activity-row { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+.activity-row:last-child { border-bottom: 0; }
+.activity-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary); margin-top: 6px; flex-shrink: 0; }
+.activity-dot.secondary { background: var(--color-muted); }
+.activity-dot.warning { background: var(--color-warning); }
+
+.metric-row { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; font-size: 13px; border-bottom: 1px solid var(--color-border); }
+.metric-row:last-child { border-bottom: 0; }
+.metric-row span:last-child { font-weight: 500; font-variant-numeric: tabular-nums; }
+.quality-meter { height: 8px; border-radius: var(--radius-sm); background: var(--color-border); overflow: hidden; margin: var(--space-3) 0 var(--space-2); }
+.quality-meter > span { display: block; height: 100%; background: var(--color-primary); }
+.quality-meter.warning > span { background: var(--color-warning); }
+.quality-progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: var(--radius-sm); background: var(--color-raised); overflow: hidden; margin: var(--space-3) 0 var(--space-2); }
+.quality-progress::-webkit-progress-bar { background: var(--color-raised); }
+.quality-progress::-webkit-progress-value { background: var(--color-primary); }
+.quality-progress::-moz-progress-bar { background: var(--color-primary); }
+
+.quick-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
+.quick-action { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 12px; font-weight: 500; color: var(--color-text); transition: background-color var(--transition), border-color var(--transition); }
+.quick-action:hover { background: var(--color-raised); border-color: var(--color-muted); }

@@ -1,0 +1,10 @@
+{% if messages %}
+<div class="messages-stack" role="status" aria-live="polite">
+  {% for message in messages %}
+  <div class="alert {% if message.tags == 'error' %}alert-error{% elif message.tags %}alert-{{ message.tags }}{% else %}alert-info{% endif %}">
+    <i data-lucide="{% if message.tags == 'error' %}circle-alert{% elif message.tags == 'success' %}circle-check{% else %}info{% endif %}" class="icon icon-sm"></i>
+    <span>{{ message }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

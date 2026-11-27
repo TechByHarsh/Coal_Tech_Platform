@@ -1,0 +1,38 @@
+{% extends "app_base.html" %}
+{% block title %}Settings — CoalReport AI{% endblock %}
+{% block breadcrumb %}<strong>Settings</strong>{% endblock %}
+{% block page_content %}
+
+<div class="page-heading"><h1>Settings</h1><p>Manage your account security and review platform configuration.</p></div>
+
+<div class="dash-grid">
+  <section class="card">
+    <div class="card-header"><h2>Change password</h2></div>
+    <div class="card-body">
+      {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors|striptags }}</div>{% endif %}
+      <form method="post" novalidate>{% csrf_token %}
+        {% include "partials/_form.html" %}
+        <button type="submit" class="btn btn-primary mt-2">Update password</button>
+      </form>
+    </div>
+  </section>
+  <aside>
+    <section class="card mb-4">
+      <div class="card-header"><h2>Platform configuration</h2></div>
+      <div class="card-body">
+        <dl class="kv-list">
+          <dt>Maximum upload size</dt><dd>{{ max_upload_mb }} MB</dd>
+          <dt>AI provider</dt><dd>{% if ai_configured %}Google Gemini ({{ gemini_model }}){% else %}Not configured{% endif %}</dd>
+          <dt>Analysis engine</dt><dd>Pandas / NumPy</dd>
+          <dt>PDF engine</dt><dd>ReportLab</dd>
+        </dl>
+        <div class="note-box mt-4">When Gemini is not configured, the application automatically uses a statistical narrative. All uploads and reports remain private to your account.</div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-header"><h2>Data ownership</h2></div>
+      <div class="card-body"><p class="text-small text-muted">Only you can access your datasets, analysis results, chat history and reports. Deleting a dataset removes its related records and files.</p></div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

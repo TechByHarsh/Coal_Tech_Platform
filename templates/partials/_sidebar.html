@@ -1,0 +1,31 @@
+{% load static %}
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar-brand">
+    <img src="{% static 'img/logo-mark-dark.svg' %}" alt="CoalReport AI" class="brand-logo">
+    <span class="brand-text">
+      <span class="brand-name">CoalReport AI</span><br>
+      <span class="brand-sub">Mining Intelligence</span>
+    </span>
+  </div>
+  <nav class="sidebar-nav">
+    <p class="nav-label">Workspace</p>
+    <a href="{% url 'reporting:dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i data-lucide="layout-dashboard" class="icon"></i><span class="nav-text">Dashboard</span></a>
+    <a href="{% url 'reporting:dataset_list' %}" class="nav-link {% if 'dataset' in request.resolver_match.url_name %}active{% endif %}"><i data-lucide="database" class="icon"></i><span class="nav-text">Datasets</span></a>
+    <a href="{% url 'reporting:analytics_index' %}" class="nav-link {% if 'analytics' in request.resolver_match.url_name %}active{% endif %}"><i data-lucide="chart-no-axes-combined" class="icon"></i><span class="nav-text">Analytics</span></a>
+    <a href="{% url 'reporting:insights_index' %}" class="nav-link {% if 'insights' in request.resolver_match.url_name %}active{% endif %}"><i data-lucide="scan-line" class="icon"></i><span class="nav-text">AI Insights</span></a>
+    <a href="{% url 'reporting:assistant_index' %}" class="nav-link {% if 'assistant' in request.resolver_match.url_name %}active{% endif %}"><i data-lucide="message-square" class="icon"></i><span class="nav-text">AI Assistant</span></a>
+    <a href="{% url 'reporting:report_list' %}" class="nav-link {% if 'report' in request.resolver_match.url_name %}active{% endif %}"><i data-lucide="file-text" class="icon"></i><span class="nav-text">Reports</span></a>
+
+    <p class="nav-label">Account</p>
+    <a href="{% url 'reporting:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"><i data-lucide="user-round" class="icon"></i><span class="nav-text">Profile</span></a>
+    <a href="{% url 'reporting:settings' %}" class="nav-link {% if request.resolver_match.url_name == 'settings' %}active{% endif %}"><i data-lucide="settings" class="icon"></i><span class="nav-text">Settings</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-status">
+      <span>AI engine: {% if ai_configured %}Gemini ready{% else %}Statistical mode{% endif %}</span>
+    </div>
+    <form method="post" action="{% url 'reporting:logout' %}" class="mt-2">{% csrf_token %}
+      <button type="submit" class="nav-link nav-link-button"><i data-lucide="log-out" class="icon"></i><span class="nav-text">Logout</span></button>
+    </form>
+  </div>
+</aside>

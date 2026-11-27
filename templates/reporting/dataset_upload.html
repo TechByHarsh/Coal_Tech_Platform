@@ -1,0 +1,72 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Upload dataset — CoalReport AI{% endblock %}
+{% block page_title %}Upload dataset{% endblock %}
+{% block scripts %}<script src="{% static 'js/upload.js' %}"></script>{% endblock %}
+{% block page_content %}
+
+<div class="page-heading">
+  <h1>Upload a dataset</h1>
+  <p>CSV and XLSX files up to {{ max_upload_mb }} MB are supported. Your file stays in your private workspace.</p>
+</div>
+
+<div class="upload-layout">
+  <section class="card">
+    <div class="card-header"><h2>Choose a file</h2><span class="badge badge-info">Step 1 of 2</span></div>
+    <div class="card-body">
+      {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors|striptags }}</div>{% endif %}
+      <form method="post" enctype="multipart/form-data" id="uploadForm" data-max-mb="{{ max_upload_mb }}" novalidate>{% csrf_token %}
+        <div class="form-group">
+          <label class="form-label" for="{{ form.name.id_for_label }}">Dataset name <span class="text-muted">(optional)</span></label>
+          {{ form.name }}
+          {% for error in form.name.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.file.id_for_label }}">Dataset file</label>
+          <div class="dropzone" id="dropzone">
+            <div class="dropzone-icon"><i data-lucide="cloud-upload" class="icon icon-lg"></i></div>
+            <h3>Drag and drop your file here</h3>
+            <p>or click below to browse · CSV, XLSX · max {{ max_upload_mb }} MB</p>
+            {{ form.file }}
+            <label for="{{ form.file.id_for_label }}" class="btn btn-outline browse-label">Browse files</label>
+          </div>
+          {% for error in form.file.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="selected-file" id="selectedFile">
+          <span class="file-thumb"><i data-lucide="file-spreadsheet" class="icon"></i></span>
+          <span class="file-meta">
+            <span class="file-name" id="selectedName">—</span>
+            <span class="file-sub" id="selectedMeta">—</span>
+          </span>
+          <span class="badge badge-success" id="selectedStatus">Ready</span>
+        </div>
+        <div class="divider"></div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block" id="uploadSubmit"><i data-lucide="play" class="icon icon-sm"></i> Upload &amp; analyse dataset</button>
+      </form>
+    </div>
+  </section>
+
+  <aside>
+    <section class="card mb-4">
+      <div class="card-header"><h2>Before you upload</h2></div>
+      <div class="card-body">
+        <ul class="guideline-list">
+          <li><i data-lucide="check" class="icon icon-sm"></i> Use the first row as column headers.</li>
+          <li><i data-lucide="check" class="icon icon-sm"></i> Keep one dataset per file.</li>
+          <li><i data-lucide="check" class="icon icon-sm"></i> Numeric columns should contain numbers where possible.</li>
+          <li><i data-lucide="check" class="icon icon-sm"></i> Any dataset structure is accepted — mining-specific analysis is added only when relevant columns exist.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-header"><h2>Fictional sample data</h2></div>
+      <div class="card-body">
+        <p class="text-small text-muted mb-4">Download a demo file, then upload it to see the complete workflow. These records are fictional.</p>
+        <a href="{% url 'reporting:download_sample' 'production' %}" class="sample-card"><span><span class="sample-name">Coal production</span><br><span class="sample-desc">Mines, months, targets, overburden</span></span><i data-lucide="download" class="icon"></i></a>
+        <a href="{% url 'reporting:download_sample' 'quality' %}" class="sample-card"><span><span class="sample-name">Coal quality</span><br><span class="sample-desc">Ash, moisture, sulphur, calorific value</span></span><i data-lucide="download" class="icon"></i></a>
+        <a href="{% url 'reporting:download_sample' 'equipment' %}" class="sample-card"><span><span class="sample-name">Equipment performance</span><br><span class="sample-desc">Hours, downtime, maintenance counts</span></span><i data-lucide="download" class="icon"></i></a>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

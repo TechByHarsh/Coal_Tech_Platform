@@ -1,0 +1,81 @@
+{% extends "app_base.html" %}
+{% block title %}AI insights — {{ dataset.name }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'reporting:dataset_list' %}">Datasets</a> <i data-lucide="chevron-right" class="icon icon-sm"></i> <strong>AI insights</strong>{% endblock %}
+{% block page_content %}
+
+<div class="page-heading row-between wrap">
+  <div><h1>AI insights</h1><p>{{ dataset.name }} · interpreted from computed statistics</p></div>
+  <div class="row wrap">
+    <a href="{% url 'reporting:analytics' dataset.pk %}" class="btn btn-outline"><i data-lucide="chart-no-axes-combined" class="icon icon-sm"></i> Analytics</a>
+    <form method="post" action="{% url 'reporting:generate_report' dataset.pk %}">{% csrf_token %}<button type="submit" class="btn btn-primary"><i data-lucide="file-text" class="icon icon-sm"></i> Generate report</button></form>
+  </div>
+</div>
+
+{% if analysis %}
+<div class="dash-grid">
+  <div>
+    <div class="status-banner {% if analysis.ai_status == 'ai' %}ai{% else %}fallback{% endif %}">
+      <i data-lucide="{% if analysis.ai_status == 'ai' %}scan-line{% else %}info{% endif %}" class="icon"></i>
+      <span>
+        {% if analysis.ai_status == 'ai' %}AI-generated narrative using Google Gemini. Every figure comes from the Python analysis engine.{% elif analysis.ai_status == 'fallback' %}Statistical fallback: Gemini was unavailable, so the narrative was produced from computed values.{% else %}AI was not configured; this narrative is statistical only.{% endif %}
+      </span>
+    </div>
+
+    <section class="card">
+      <div class="card-body">
+        <div class="insight-block"><h3><span class="insight-number">1</span> Executive Summary</h3><p>{{ analysis.ai_insights.executive_summary|default:"Insufficient information in the provided data." }}</p></div>
+        <div class="insight-block"><h3><span class="insight-number">2</span> Key Observations</h3><ul>{% for item in analysis.ai_insights.key_observations|default:"" %}<li>{{ item }}</li>{% empty %}<li>Insufficient information in the provided data.</li>{% endfor %}</ul></div>
+        <div class="insight-block"><h3><span class="insight-number">3</span> Important Trends</h3><ul>{% for item in analysis.ai_insights.important_trends|default:"" %}<li>{{ item }}</li>{% empty %}<li>Insufficient information in the provided data.</li>{% endfor %}</ul></div>
+        <div class="insight-block"><h3><span class="insight-number">4</span> Potential Anomalies</h3><ul>{% for item in analysis.ai_insights.potential_anomalies|default:"" %}<li>{{ item }}</li>{% empty %}<li>Insufficient information in the provided data.</li>{% endfor %}</ul></div>
+        <div class="insight-block"><h3><span class="insight-number">5</span> Data Quality Observations</h3><ul>{% for item in analysis.ai_insights.data_quality_observations|default:"" %}<li>{{ item }}</li>{% empty %}<li>Insufficient information in the provided data.</li>{% endfor %}</ul></div>
+        <div class="insight-block"><h3><span class="insight-number">6</span> Recommendations for Further Review</h3><ul>{% for item in analysis.ai_insights.recommendations|default:"" %}<li>{{ item }}</li>{% empty %}<li>Insufficient information in the provided data.</li>{% endfor %}</ul></div>
+        <div class="insight-block"><h3><span class="insight-number">7</span> Conclusion</h3><p>{{ analysis.ai_insights.conclusion|default:"Insufficient information in the provided data." }}</p></div>
+      </div>
+    </section>
+    <div class="note-box mt-4">Recommendations are suggestions for further review only. They are not official mining instructions and should be verified by qualified personnel.</div>
+  </div>
+
+  <aside>
+    <section class="card mb-4">
+      <div class="card-header"><h2>Source dataset</h2></div>
+      <div class="card-body">
+        <dl class="kv-list">
+          <dt>Name</dt><dd>{{ dataset.name }}</dd>
+          <dt>Records</dt><dd>{{ dataset.record_count }}</dd>
+          <dt>Columns</dt><dd>{{ dataset.column_count }}</dd>
+          <dt>Analysed</dt><dd>{{ analysis.analyzed_at|date:"d M Y, H:i" }}</dd>
+          <dt>Method</dt><dd>{{ analysis.get_analysis_method_display }}</dd>
+        </dl>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-header"><h2>Detected context</h2></div>
+      <div class="card-body">
+        <div class="domain-tags">{% for domain in analysis.mining_insights.domains %}<span class="badge badge-success">{{ domain }}</span>{% endfor %}</div>
+        <div class="divider"></div>
+        <p class="text-small text-muted">Insights are interpretations of computed statistics, never a substitute for expert review.</p>
+      </div>
+    </section>
+    <section class="card mt-4">
+      <div class="card-header"><h2>AI activity history</h2><span class="badge badge-info">MongoDB</span></div>
+      <div class="card-body">
+        {% for item in ai_activity %}
+        <div class="activity-row">
+          <span class="activity-dot {% if item.status == 'ai' %}accent{% else %}warning{% endif %}"></span>
+          <div class="grow">
+            <div class="list-title">{{ item.event_type|title }} · {{ item.status }}</div>
+            <div class="list-meta">{{ item.summary|truncatechars:110 }}</div>
+          </div>
+          <span class="meta">{{ item.created_at|date:"d M, H:i" }}</span>
+        </div>
+        {% empty %}
+        <div class="note-box">No AI activity has been recorded for this dataset yet.</div>
+        {% endfor %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% else %}
+<div class="card empty-state"><div class="empty-icon"><i data-lucide="scan-line" class="icon icon-lg"></i></div><h3>Insights unavailable</h3><p>Re-run analysis to generate insights for this dataset.</p><a href="{% url 'reporting:dataset_detail' dataset.pk %}" class="btn btn-primary">Open dataset</a></div>
+{% endif %}
+{% endblock %}

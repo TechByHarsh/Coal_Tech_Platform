@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Create account — CoalReport AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <section class="auth-visual">
+    <a href="{% url 'reporting:landing' %}" class="row text-white"><img src="{% static 'img/logo-mark-dark.svg' %}" alt="CoalReport AI" class="brand-logo"><span class="brand-name">CoalReport AI</span></a>
+    <h1>Create your workspace</h1>
+    <p>Create your workspace to upload spreadsheets, uncover patterns and produce polished reports.</p>
+    <ul>
+      <li><i data-lucide="check" class="icon"></i> Upload CSV and XLSX datasets</li>
+      <li><i data-lucide="check" class="icon"></i> Interactive charts and statistics</li>
+      <li><i data-lucide="check" class="icon"></i> Private reports and AI assistant</li>
+    </ul>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-card">
+      <img src="{% static 'img/logo-full.svg' %}" alt="CoalReport AI" class="auth-logo-img" width="220" height="44">
+      <h1>Create your account</h1>
+      <p>A few details and you are ready to analyse your first dataset.</p>
+      {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors|striptags }}</div>{% endif %}
+      <form method="post" novalidate>{% csrf_token %}
+        {% include "partials/_form.html" %}
+        <button type="submit" class="btn btn-primary btn-block btn-lg mt-2">Create account <i data-lucide="arrow-right" class="icon icon-sm"></i></button>
+      </form>
+      <p class="password-hint mt-4">Your password must meet the site's security requirements and is stored using Django's secure hashing.</p>
+      <div class="auth-alt">Already have an account? <a href="{% url 'reporting:login' %}">Sign in</a></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

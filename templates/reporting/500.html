@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Server error — CoalReport AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/landing.css' %}">{% endblock %}
+{% block content %}
+<section class="section text-center">
+  <div class="section-inner">
+    <div class="empty-state">
+      <div class="empty-icon"><i data-lucide="triangle-alert" class="icon icon-lg"></i></div>
+      <h1>500 — Something went wrong</h1>
+      <p>An unexpected error occurred while processing your request. Please try again shortly.</p>
+      <div class="row row-center mt-4">
+        <a href="{% url 'reporting:dashboard' %}" class="btn btn-primary">Back to dashboard</a>
+        <a href="{% url 'reporting:landing' %}" class="btn btn-outline">Go to home</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body_class %}app-body{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/upload.css' %}">
+<link rel="stylesheet" href="{% static 'css/analytics.css' %}">
+<link rel="stylesheet" href="{% static 'css/chat.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  {% include "partials/_sidebar.html" %}
+  <div class="sidebar-scrim" id="sidebarScrim"></div>
+  <div class="app-main">
+    {% include "partials/_header.html" %}
+    <main class="page-content">
+      {% block page_content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

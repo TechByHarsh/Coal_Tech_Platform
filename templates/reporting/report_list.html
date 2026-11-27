@@ -1,0 +1,57 @@
+{% extends "app_base.html" %}
+{% block title %}Reports — CoalReport AI{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block page_content %}
+
+<div class="page-heading row-between wrap">
+  <div><h1>Generated reports</h1><p>Every PDF you have generated, ready to download.</p></div>
+  <a href="{% url 'reporting:dataset_list' %}" class="btn btn-primary"><i data-lucide="plus" class="icon icon-sm"></i> New report</a>
+</div>
+
+<section class="card mb-4">
+  <div class="card-body"><form method="get" class="row wrap"><div class="search-bar grow"><i data-lucide="search" class="icon icon-sm"></i><input type="text" name="q" value="{{ query }}" placeholder="Search reports or datasets…" aria-label="Search reports"></div><button type="submit" class="btn btn-outline">Search</button></form></div>
+</section>
+
+<section class="card">
+  {% if reports %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Report</th><th>Dataset</th><th>Type</th><th>Insights</th><th class="num">Size</th><th>Generated</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for report in reports %}
+        <tr>
+          <td class="cell-primary">{{ report.title }}</td>
+          <td>{{ report.dataset.name }}</td>
+          <td><span class="badge">{{ report.get_report_type_display }}</span></td>
+          <td><span class="badge {% if report.ai_status == 'ai' %}badge-success{% else %}badge-warning{% endif %}">{% if report.ai_status == 'ai' %}AI-generated{% elif report.ai_status == 'fallback' %}Statistical fallback{% else %}Statistical only{% endif %}</span></td>
+          <td class="num">{{ report.file_size|filesizeformat }}</td>
+          <td>{{ report.generated_at|date:"d M Y, H:i" }}</td>
+          <td><div class="row wrap">
+            <a href="{% url 'reporting:report_detail' report.pk %}" class="btn btn-outline btn-sm">Details</a>
+            <a href="{% url 'reporting:report_download' report.pk %}" class="btn btn-accent btn-sm"><i data-lucide="download" class="icon icon-sm"></i> Download</a>
+            <button type="button" class="btn btn-danger btn-sm" data-confirm-target="delete-form-{{ report.pk }}">Delete</button>
+            <form id="delete-form-{{ report.pk }}" method="post" action="{% url 'reporting:report_delete' report.pk %}" class="hidden">{% csrf_token %}</form>
+          </div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><i data-lucide="file-text" class="icon icon-lg"></i></div>
+    <h3>{% if query %}No matching reports{% else %}No reports yet{% endif %}</h3>
+    <p>{% if query %}Try another search term.{% else %}Analyse a dataset and generate your first PDF report.{% endif %}</p>
+    <a href="{% url 'reporting:dataset_list' %}" class="btn btn-primary">Go to datasets</a>
+  </div>
+  {% endif %}
+</section>
+
+<div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal">
+    <h3 id="confirmTitle">Delete this report?</h3>
+    <p>The PDF file and its metadata will be removed permanently.</p>
+    <div class="modal-actions"><button type="button" class="btn btn-outline" id="confirmCancel">Cancel</button><button type="button" class="btn btn-danger" id="confirmAccept">Yes, delete</button></div>
+  </div>
+</div>
+{% endblock %}

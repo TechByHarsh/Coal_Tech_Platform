@@ -1,0 +1,74 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}AI assistant — {{ dataset.name }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'reporting:dataset_list' %}">Datasets</a> <i data-lucide="chevron-right" class="icon icon-sm"></i> <strong>AI assistant</strong>{% endblock %}
+{% block scripts %}<script src="{% static 'js/chat.js' %}"></script>{% endblock %}
+{% block page_content %}
+
+<div class="page-heading row-between wrap">
+  <div><h1>AI dataset assistant</h1><p>Ask questions about <strong>{{ dataset.name }}</strong>. Answers use only this dataset.</p></div>
+  <form method="post" action="{% url 'reporting:chat_reset' dataset.pk %}">{% csrf_token %}<button type="submit" class="btn btn-outline"><i data-lucide="rotate-ccw" class="icon icon-sm"></i> Reset conversation</button></form>
+</div>
+
+<div class="chat-layout">
+  <section class="card chat-card">
+    <div class="card-header"><h2>Conversation</h2><span class="badge badge-info">{{ history|length }} messages</span></div>
+    <div class="chat-messages" id="chatMessages">
+      {% for item in history %}
+      <div class="chat-bubble-row user">
+        <span class="chat-avatar"><i data-lucide="user-round" class="icon icon-sm"></i></span>
+        <div><div class="chat-bubble">{{ item.message }}</div><div class="chat-time">{{ item.timestamp|date:"d M, H:i" }}</div></div>
+      </div>
+      <div class="chat-bubble-row">
+        <span class="chat-avatar"><i data-lucide="message-square" class="icon icon-sm"></i></span>
+        <div><div class="chat-bubble">{{ item.response }}</div><div class="chat-time">CoalReport AI · {{ item.source }}</div></div>
+      </div>
+      {% empty %}
+      <div class="chat-empty">
+        <div class="empty-icon"><img src="{% static 'img/logo-mark.svg' %}" alt="" class="empty-logo"></div>
+        <h3>Ask about this dataset</h3>
+        <p>Questions are answered from computed statistics. The assistant will say when a field is missing.</p>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="chat-composer">
+      <form method="post" id="chatForm">{% csrf_token %}
+        <div class="chat-input-row">
+          {{ form.message }}
+          <button type="submit" class="btn btn-primary"><i data-lucide="send" class="icon icon-sm"></i> Send</button>
+        </div>
+        {% for error in form.message.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+        <div class="chat-hint">Numbers come from Python calculations; Gemini is used only for explanation when configured.</div>
+      </form>
+    </div>
+  </section>
+
+  <aside>
+    <section class="card mb-4 chat-context-card">
+      <div class="card-header"><h2>Dataset context</h2></div>
+      <div class="card-body">
+        <dl class="kv-list">
+          <dt>Dataset</dt><dd>{{ dataset.name }}</dd>
+          <dt>Records</dt><dd>{{ dataset.record_count }}</dd>
+          <dt>Columns</dt><dd>{{ dataset.column_count }}</dd>
+          <dt>Analysis</dt><dd>{{ dataset.get_analysis_status_display }}</dd>
+        </dl>
+        <div class="divider"></div>
+        <div class="section-title">Suggested questions</div>
+        <div class="suggested-questions" id="suggestedQuestions">
+          <button type="button">What is the total production?</button>
+          <button type="button">Which mine has the highest production?</button>
+          <button type="button">What is the average ash percentage?</button>
+          <button type="button">Summarize this dataset.</button>
+          <button type="button">Are there missing values?</button>
+          <button type="button">Explain this dataset in simple language.</button>
+        </div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-header"><h2>Important</h2></div>
+      <div class="card-body"><div class="note-box">The assistant only uses this dataset. It does not make predictions or give official instructions. Verify figures against source records.</div></div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "app_base.html" %}
+{% load custom_filters %}
+{% block title %}{{ dataset.name }} — Dataset details{% endblock %}
+{% block breadcrumb %}<a href="{% url 'reporting:dataset_list' %}">Datasets</a> <i data-lucide="chevron-right" class="icon icon-sm"></i> <strong>{{ dataset.name }}</strong>{% endblock %}
+{% block page_content %}
+
+<div class="page-heading row-between wrap">
+  <div>
+    <h1>{{ dataset.name }}</h1>
+    <p><span class="badge">{{ dataset.file_type|upper }}</span> · {{ dataset.filename }} · uploaded {{ dataset.uploaded_at|date:"d M Y, H:i" }}</p>
+  </div>
+  <div class="row wrap">
+    <a href="{% url 'reporting:dataset_preview' dataset.pk %}" class="btn btn-outline">Preview</a>
+    <a href="{% url 'reporting:analytics' dataset.pk %}" class="btn btn-outline"><i data-lucide="chart-no-axes-combined" class="icon icon-sm"></i> Analytics</a>
+    <a href="{% url 'reporting:assistant' dataset.pk %}" class="btn btn-outline"><i data-lucide="message-square" class="icon icon-sm"></i> Ask AI</a>
+    <form method="post" action="{% url 'reporting:generate_report' dataset.pk %}">{% csrf_token %}<button type="submit" class="btn btn-primary"><i data-lucide="file-text" class="icon icon-sm"></i> Generate report</button></form>
+  </div>
+</div>
+
+<div class="stat-grid mb-4">
+  <article class="card stat-card"><div class="stat-top"><span class="stat-label">Records</span></div><div class="stat-value">{{ dataset.record_count|format_number }}</div></article>
+  <article class="card stat-card"><div class="stat-top"><span class="stat-label">Columns</span></div><div class="stat-value">{{ dataset.column_count }}</div></article>
+  <article class="card stat-card"><div class="stat-top"><span class="stat-label">File size</span></div><div class="stat-value small-value">{{ dataset.file_size|filesizeformat }}</div></article>
+  <article class="card stat-card"><div class="stat-top"><span class="stat-label">Analysis</span></div><div class="stat-value small-value">{{ dataset.get_analysis_status_display }}</div></article>
+</div>
+
+<div class="dash-grid">
+  <section class="card">
+    <div class="card-header"><h2>Dataset preview</h2><a href="{% url 'reporting:dataset_preview' dataset.pk %}" class="text-small">Full preview →</a></div>
+    <div class="card-body">
+      {% if dataset.preview_data %}
+      <div class="table-wrap">
+        <table class="data-table preview-table">
+          <thead><tr>{% for column in dataset.column_names %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+          <tbody>
+            {% for row in dataset.preview_data %}
+            <tr>{% for column in dataset.column_names %}<td>{{ row|get_item:column|default_if_none:"—" }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-small text-muted mt-2">Showing up to {{ dataset.preview_data|length }} of {{ dataset.record_count }} records.</p>
+      {% else %}
+      <div class="note-box">No preview rows are available for this dataset.</div>
+      {% endif %}
+    </div>
+  </section>
+
+  <aside>
+    <section class="card mb-4">
+      <div class="card-header"><h2 class="row">{% if dataset.analysis_status == 'completed' %}<span class="state-dot state-complete"></span>{% elif dataset.analysis_status == 'failed' %}<span class="state-dot state-failed"></span>{% else %}<span class="state-dot state-pending"></span>{% endif %}Analysis status</h2></div>
+      <div class="card-body">
+        {% if analysis %}
+          <dl class="kv-list">
+            <dt>Analysed</dt><dd>{{ analysis.analyzed_at|date:"d M Y, H:i" }}</dd>
+            <dt>Method</dt><dd>{{ analysis.get_analysis_method_display }}</dd>
+            <dt>Insight source</dt><dd>{{ analysis.get_ai_status_display }}</dd>
+            <dt>Charts</dt><dd>{{ analysis.chart_metadata|length }}</dd>
+          </dl>
+          <a href="{% url 'reporting:ai_insights' dataset.pk %}" class="btn btn-outline btn-block mt-4"><i data-lucide="scan-line" class="icon icon-sm"></i> View AI insights</a>
+        {% else %}
+          <div class="alert alert-warning">Analysis is not available for this dataset.</div>
+        {% endif %}
+        <form method="post" action="{% url 'reporting:reanalyse' dataset.pk %}" class="mt-2">{% csrf_token %}<button type="submit" class="btn btn-outline btn-block">Re-run analysis</button></form>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-header"><h2>Danger zone</h2></div>
+      <div class="card-body">
+        <p class="text-small text-muted">Deleting removes all related analysis, reports and conversations.</p>
+        <button type="button" class="btn btn-danger btn-block" data-confirm-target="delete-dataset-form">Delete dataset</button>
+        <form id="delete-dataset-form" method="post" action="{% url 'reporting:dataset_delete' dataset.pk %}" class="hidden">{% csrf_token %}</form>
+      </div>
+    </section>
+  </aside>
+</div>
+
+{% if analysis %}
+<section class="card">
+  <div class="card-header"><h2>Column information</h2><span class="badge badge-info">{{ analysis.column_information|length }} columns</span></div>
+  <div class="card-body">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Column</th><th>Detected type</th><th>Dtype</th><th class="num">Unique</th><th class="num">Missing</th><th class="num">Invalid numeric</th><th>Sample values</th></tr></thead>
+        <tbody>
+          {% for column in analysis.column_information %}
+          <tr>
+            <td class="cell-primary">{{ column.name }}</td>
+            <td><span class="badge badge-success">{{ column.semantic_type }}</span></td>
+            <td class="text-small text-muted">{{ column.dtype }}</td>
+            <td class="num">{{ column.unique_count }}</td>
+            <td class="num">{{ column.missing_count }}</td>
+            <td class="num">{{ column.invalid_numeric }}</td>
+            <td class="text-small text-muted">{{ column.sample|join:", " }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal">
+    <h3 id="confirmTitle">Delete this dataset?</h3>
+    <p>All analysis, reports, chat history and stored files for this dataset will be removed permanently.</p>
+    <div class="modal-actions"><button type="button" class="btn btn-outline" id="confirmCancel">Cancel</button><button type="button" class="btn btn-danger" id="confirmAccept">Yes, delete</button></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "app_base.html" %}
+{% load static custom_filters %}
+{% block title %}Analytics — {{ dataset.name }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'reporting:dataset_list' %}">Datasets</a> <i data-lucide="chevron-right" class="icon icon-sm"></i> <strong>Analytics</strong>{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script><script src="{% static 'js/analytics.js' %}"></script>{% endblock %}
+{% block page_content %}
+
+<div class="page-heading row-between wrap">
+  <div><h1>Interactive analytics</h1><p>{{ dataset.name }} · {{ dataset.record_count }} records · {{ dataset.column_count }} columns</p></div>
+  <div class="row wrap">
+    <a href="{% url 'reporting:ai_insights' dataset.pk %}" class="btn btn-outline"><i data-lucide="scan-line" class="icon icon-sm"></i> AI insights</a>
+    <form method="post" action="{% url 'reporting:generate_report' dataset.pk %}">{% csrf_token %}<button type="submit" class="btn btn-primary"><i data-lucide="file-text" class="icon icon-sm"></i> Generate report</button></form>
+  </div>
+</div>
+
+{% if analysis %}
+{% with overview=analysis.statistical_summary %}
+<div class="kpi-grid">
+  <div class="kpi"><div class="kpi-label">Records</div><div class="kpi-value">{{ overview.rows|format_number }}</div></div>
+  <div class="kpi"><div class="kpi-label">Columns</div><div class="kpi-value">{{ overview.columns }}</div></div>
+  <div class="kpi"><div class="kpi-label">Numeric fields</div><div class="kpi-value">{{ overview.numeric_columns }}</div></div>
+  <div class="kpi"><div class="kpi-label">Detected context</div><div class="kpi-value small-value">{{ analysis.mining_insights.domains|join:", " }}</div></div>
+</div>
+{% endwith %}
+
+<section class="card mb-4">
+  <div class="card-header"><h2>Statistical summary</h2><span class="badge badge-info">Computed from uploaded values</span></div>
+  <div class="card-body">
+    {% if analysis.statistical_summary.numeric_stats %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Numeric column</th><th class="num">Count</th><th class="num">Mean</th><th class="num">Median</th><th class="num">Min</th><th class="num">Max</th><th class="num">Sum</th><th class="num">Std dev</th><th class="num">Missing</th></tr></thead>
+        <tbody>
+          {% for col, values in analysis.statistical_summary.numeric_stats.items %}
+          <tr><td class="cell-primary">{{ col }}</td><td class="num">{{ values.count|format_number }}</td><td class="num">{{ values.mean|format_number }}</td><td class="num">{{ values.median|format_number }}</td><td class="num">{{ values.min|format_number }}</td><td class="num">{{ values.max|format_number }}</td><td class="num">{{ values.sum|format_number }}</td><td class="num">{{ values.std|format_number }}</td><td class="num">{{ values.missing|format_number }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="note-box">No numeric columns were detected. Generic categorical analysis is available below.</div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="dash-grid mb-4">
+  <section class="card">
+    <div class="card-header"><h2>Data quality assessment</h2></div>
+    <div class="card-body">
+      <div class="metric-row"><span>Missing cells</span><span>{{ analysis.missing_values_summary.total_missing_cells }} / {{ analysis.missing_values_summary.total_cells }} ({{ analysis.missing_values_summary.missing_percentage }}%)</span></div>
+      <div class="metric-row"><span>Duplicate rows</span><span>{{ analysis.duplicate_summary.duplicate_rows }}</span></div>
+      <div class="metric-row"><span>IQR outlier flags</span><span>{{ analysis.outlier_summary.total_flagged }}</span></div>
+      <div class="metric-row"><span>Empty columns</span><span>{{ analysis.missing_values_summary.empty_columns|length }}</span></div>
+      <div class="note-box mt-4">{{ analysis.outlier_summary.explanation }}</div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-header"><h2>Mining intelligence</h2><span class="badge badge-success badge-domains">{{ analysis.mining_insights.domains|join:", " }}</span></div>
+    <div class="card-body">
+      {% if analysis.mining_insights.production.metrics %}
+        <div class="section-title">Production</div>
+        {% for col, values in analysis.mining_insights.production.metrics.items %}
+        <div class="metric-row"><span>{{ col }}</span><span>total {{ values.total|floatformat:0 }}</span></div>
+        {% endfor %}
+      {% endif %}
+      {% if analysis.mining_insights.quality.metrics %}
+        <div class="section-title mt-4">Quality</div>
+        {% for col, values in analysis.mining_insights.quality.metrics.items %}
+        <div class="metric-row"><span>{{ col }}</span><span>avg {{ values.average|floatformat:2 }}</span></div>
+        {% endfor %}
+      {% endif %}
+      {% if analysis.mining_insights.equipment.metrics %}
+        <div class="section-title mt-4">Equipment</div>
+        {% for col, values in analysis.mining_insights.equipment.metrics.items %}
+        <div class="metric-row"><span>{{ col }}</span><span>avg {{ values.average|floatformat:2 }}</span></div>
+        {% endfor %}
+      {% endif %}
+      {% if analysis.mining_insights.geological.metrics %}
+        <div class="section-title mt-4">Geological</div>
+        {% for col, values in analysis.mining_insights.geological.metrics.items %}
+        <div class="metric-row"><span>{{ col }}</span><span>avg {{ values.average|floatformat:2 }}</span></div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<section class="mb-4">
+  <div class="card-header"><h2>Interactive charts</h2><span class="badge badge-info">{{ analysis.chart_metadata|length }} charts</span></div>
+  <div class="chart-grid mt-4">
+    {% for chart in analysis.chart_metadata %}
+    <article class="card chart-card">
+      <h3>{{ chart.title }}</h3>
+      {% if chart.note %}<p>{{ chart.note }}</p>{% endif %}
+      <div class="chart-canvas-wrap"><canvas id="chart-{{ chart.id }}" data-chart-id="{{ chart.id }}" aria-label="{{ chart.title }}"></canvas></div>
+    </article>
+    {% empty %}
+    <div class="card empty-state"><h3>No charts available</h3><p>Charts are generated only when the data supports a meaningful visualisation.</p></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card mb-4">
+  <div class="card-header"><h2>AI observations</h2><a href="{% url 'reporting:ai_insights' dataset.pk %}" class="text-small">Read full insights →</a></div>
+  <div class="card-body">
+    <div class="status-banner {% if analysis.ai_status == 'ai' %}ai{% else %}fallback{% endif %}">
+      <i data-lucide="info" class="icon"></i>
+      <span>{% if analysis.ai_status == 'ai' %}Generated with Google Gemini from computed statistics.{% else %}Statistical fallback — Gemini was unavailable or not configured.{% endif %}</span>
+    </div>
+    <p>{{ analysis.ai_insights.executive_summary|default:"No summary available." }}</p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header"><h2>Dataset preview</h2><a href="{% url 'reporting:dataset_preview' dataset.pk %}" class="text-small">Full preview →</a></div>
+  <div class="card-body">
+    <div class="table-wrap">
+      <table class="data-table preview-table"><thead><tr>{% for column in dataset.column_names %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in dataset.preview_data %}<tr>{% for column in dataset.column_names %}<td>{{ row|get_item:column|default_if_none:"—" }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+{{ chart_json|json_script:"chart-data" }}
+{% else %}
+<div class="card empty-state">
+  <div class="empty-icon"><i data-lucide="chart-no-axes-combined" class="icon icon-lg"></i></div>
+  <h3>Analytics unavailable</h3>
+  <p>This dataset could not be analysed. Try re-running the analysis from the dataset page.</p>
+  <a href="{% url 'reporting:dataset_detail' dataset.pk %}" class="btn btn-primary">Open dataset</a>
+</div>
+{% endif %}
+{% endblock %}

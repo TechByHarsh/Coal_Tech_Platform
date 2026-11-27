@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sign in — CoalReport AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <section class="auth-visual">
+    <a href="{% url 'reporting:landing' %}" class="row text-white"><img src="{% static 'img/logo-mark-dark.svg' %}" alt="CoalReport AI" class="brand-logo"><span class="brand-name">CoalReport AI</span></a>
+    <h1>Sign in to your workspace</h1>
+    <p>Sign in to analyse datasets, explore interactive charts and generate professional reports.</p>
+    <ul>
+      <li><i data-lucide="check" class="icon"></i> Secure, private dataset storage</li>
+      <li><i data-lucide="check" class="icon"></i> AI-assisted observations with fallback</li>
+      <li><i data-lucide="check" class="icon"></i> Downloadable technical PDF reports</li>
+    </ul>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-card">
+      <img src="{% static 'img/logo-full.svg' %}" alt="CoalReport AI" class="auth-logo-img" width="220" height="44">
+      <h1>Sign in</h1>
+      <p>Enter your credentials to continue to your dashboard.</p>
+      {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors|striptags }}</div>{% endif %}
+      <form method="post" novalidate>{% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% include "partials/_form.html" %}
+        <button type="submit" class="btn btn-primary btn-block btn-lg mt-2">Sign in <i data-lucide="arrow-right" class="icon icon-sm"></i></button>
+      </form>
+      <div class="auth-alt">New here? <a href="{% url 'reporting:register' %}">Create an account</a></div>
+      <div class="auth-alt"><a href="{% url 'reporting:landing' %}">← Back to home</a></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

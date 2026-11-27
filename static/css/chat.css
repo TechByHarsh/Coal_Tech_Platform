@@ -1,0 +1,25 @@
+/* AI assistant chat */
+.chat-layout { display: grid; grid-template-columns: 1fr 288px; gap: var(--space-5); align-items: start; }
+.chat-card { display: flex; flex-direction: column; height: calc(100vh - var(--topbar-height) - var(--space-9)); min-height: 480px; }
+.chat-messages { flex: 1; overflow-y: auto; padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); scroll-behavior: smooth; }
+.chat-empty { margin: auto; text-align: center; max-width: 384px; color: var(--color-muted); }
+.chat-empty .empty-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--color-raised); color: var(--color-muted); display: grid; place-items: center; margin: 0 auto var(--space-3); }
+.chat-bubble-row { display: flex; gap: var(--space-3); max-width: 85%; }
+.chat-bubble-row.user { align-self: flex-end; flex-direction: row-reverse; }
+.chat-avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--color-raised); color: var(--color-muted); }
+.chat-bubble-row.user .chat-avatar { background: var(--color-raised); color: var(--color-muted); }
+.chat-bubble { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: 13px; line-height: 1.55; background: var(--color-raised); border: 1px solid var(--color-border); white-space: pre-wrap; word-break: break-word; }
+.chat-bubble-row.user .chat-bubble { background: var(--color-surface); color: var(--color-text); border-color: var(--color-border); }
+.chat-time { font-family: var(--font-mono); font-size: 12px; color: var(--color-muted); margin-top: var(--space-1); }
+.chat-composer { border-top: 1px solid var(--color-border); padding: var(--space-4); background: var(--color-surface); }
+.chat-input-row { display: flex; align-items: flex-end; gap: var(--space-2); }
+.chat-textarea { resize: none; min-height: 48px; max-height: 144px; }
+.chat-hint { font-size: 12px; color: var(--color-muted); margin-top: var(--space-2); }
+.suggested-questions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.suggested-questions button {
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3); font-size: 12px; color: var(--color-muted); cursor: pointer; font-family: var(--font-sans);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+.suggested-questions button:hover { border-color: var(--color-muted); color: var(--color-text); background: var(--color-raised); }
+.chat-context-card .kv-list dd { text-align: left; font-weight: 400; }

@@ -1,0 +1,180 @@
+{% extends "app_base.html" %}
+{% load static custom_filters %}
+{% block title %}Dashboard — CoalReport AI{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}
+{% block page_content %}
+
+<section class="welcome-banner">
+  <div>
+    <h1>Workspace overview</h1>
+    <p>Your datasets, analyses and reports in this workspace.</p>
+  </div>
+  <div class="welcome-actions">
+    <a href="{% url 'reporting:dataset_upload' %}" class="btn btn-primary"><i data-lucide="upload" class="icon"></i> Upload dataset</a>
+    <a href="{% url 'reporting:dataset_list' %}" class="btn btn-outline">My datasets</a>
+  </div>
+</section>
+
+<div class="stat-grid">
+  <article class="card stat-card">
+    <div class="stat-top"><span class="stat-label">Datasets</span></div>
+    <div class="stat-value">{{ total_datasets }}</div>
+    <div class="stat-foot">In this workspace</div>
+  </article>
+  <article class="card stat-card">
+    <div class="stat-top"><span class="stat-label">Records analysed</span></div>
+    <div class="stat-value">{{ total_records|floatformat:0 }}</div>
+    <div class="stat-foot">Sum across your datasets</div>
+  </article>
+  <article class="card stat-card">
+    <div class="stat-top"><span class="stat-label">Reports</span></div>
+    <div class="stat-value">{{ total_reports }}</div>
+    <div class="stat-foot">PDF files generated</div>
+  </article>
+  <article class="card stat-card">
+    <div class="stat-top"><span class="stat-label">Recent activity</span></div>
+    <div class="stat-value">{{ activity|length }}</div>
+    <div class="stat-foot">Uploads, reports and questions</div>
+  </article>
+</div>
+
+{% if total_datasets == 0 %}
+<div class="card empty-state">
+  <div class="empty-icon"><img src="{% static 'img/logo-mark.svg' %}" alt="" class="empty-logo"></div>
+  <h3>No datasets yet</h3>
+  <p>Upload a CSV or XLSX file to see statistics, charts and insights here. You can also download a fictional sample dataset to explore the workflow.</p>
+  <div class="row row-center">
+    <a href="{% url 'reporting:dataset_upload' %}" class="btn btn-primary">Upload your first dataset</a>
+    <a href="{% url 'reporting:landing' %}#about" class="btn btn-outline">Get sample data</a>
+  </div>
+</div>
+{% else %}
+
+<div class="dash-grid">
+  <section class="card">
+    <div class="card-header"><h2>Recent datasets</h2><a href="{% url 'reporting:dataset_list' %}" class="text-small">View all</a></div>
+    <div class="card-body">
+      {% for dataset in recent_datasets %}
+      <div class="list-row">
+        <span class="state-dot {% if dataset.analysis_status == 'completed' %}state-complete{% elif dataset.analysis_status == 'failed' %}state-failed{% else %}state-pending{% endif %}"></span>
+        <div class="grow">
+          <div class="list-title">{{ dataset.name }}</div>
+          <div class="list-meta">{{ dataset.record_count|floatformat:0 }} records · {{ dataset.column_count }} columns · {{ dataset.uploaded_at|date:"d M Y" }}</div>
+        </div>
+        <span class="state-label">{{ dataset.get_analysis_status_display }}</span>
+        <a href="{% url 'reporting:dataset_detail' dataset.pk %}" class="btn btn-outline btn-sm">Open</a>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h2>Recent reports</h2><a href="{% url 'reporting:report_list' %}" class="text-small">View all</a></div>
+    <div class="card-body">
+      {% for report in recent_reports %}
+      <div class="list-row">
+        <span class="state-dot state-complete"></span>
+        <div class="grow">
+          <div class="list-title">{{ report.dataset.name }}</div>
+          <div class="list-meta">{{ report.generated_at|date:"d M Y, H:i" }} · {{ report.get_report_type_display }}</div>
+        </div>
+        <a href="{% url 'reporting:report_download' report.pk %}" class="btn btn-outline btn-sm"><i data-lucide="download" class="icon"></i></a>
+      </div>
+      {% empty %}
+      <div class="empty-state compact">
+        <div class="empty-icon"><i data-lucide="file-text" class="icon"></i></div>
+        <h3>No reports yet</h3>
+        <p>Generate a PDF from any analysed dataset.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<div class="dash-grid-3">
+  <section class="card">
+    <div class="card-header"><h2>Production overview</h2></div>
+    <div class="card-body">
+      {% if production_highlight %}
+        <p class="text-small text-muted mb-4">From <strong>{{ production_highlight.dataset.name }}</strong></p>
+        {% if production_highlight.versus_target %}
+          {% with vt=production_highlight.versus_target %}
+          <div class="metric-row"><span>Recorded actual</span><span>{{ vt.actual_total|format_number }}</span></div>
+          <div class="metric-row"><span>Recorded target</span><span>{{ vt.target_total|format_number }}</span></div>
+          <div class="metric-row"><span>Achievement</span><span>{{ vt.achievement_percentage|default:"—" }}%</span></div>
+          {% endwith %}
+        {% else %}
+          {% for col, values in production_highlight.metrics.items %}
+          <div class="metric-row"><span>{{ col }}</span><span>{{ values.total|format_number }}</span></div>
+          {% endfor %}
+        {% endif %}
+        {% if production_highlight.top_mines %}
+          <div class="divider"></div>
+          <div class="section-title">Top entries</div>
+          {% for row in production_highlight.top_mines %}
+          <div class="metric-row"><span>{{ row.label }}</span><span>{{ row.value|format_number }}</span></div>
+          {% endfor %}
+        {% endif %}
+        <a href="{% url 'reporting:analytics' production_highlight.dataset.pk %}" class="btn btn-outline btn-sm btn-block mt-4">View analytics</a>
+      {% else %}
+        <div class="empty-state compact">
+          <div class="empty-icon"><i data-lucide="chart-no-axes-combined" class="icon"></i></div>
+          <h3>No production data</h3>
+          <p>Upload a dataset with production columns to see a summary here.</p>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h2>Data quality</h2></div>
+    <div class="card-body">
+      {% if quality_overview %}
+        <p class="text-small text-muted mb-4">Latest analysis: <strong>{{ quality_overview.dataset.name }}</strong></p>
+        <div class="row-between text-small"><span>Completeness</span><span>{{ quality_overview.missing_percentage|floatformat:1 }}% missing</span></div>
+        <progress class="quality-progress" max="100" value="{{ quality_overview.missing_percentage|floatformat:1 }}"></progress>
+        <div class="metric-row"><span>Missing cells</span><span>{{ quality_overview.missing_cells|format_number }}</span></div>
+        <div class="metric-row"><span>Duplicate rows</span><span>{{ quality_overview.duplicates|format_number }}</span></div>
+        <div class="metric-row"><span>IQR flags</span><span>{{ quality_overview.outliers|format_number }}</span></div>
+      {% else %}
+        <div class="empty-state compact">
+          <div class="empty-icon"><i data-lucide="shield-check" class="icon"></i></div>
+          <h3>No quality data</h3>
+          <p>Analyse a dataset to see completeness and validation checks.</p>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h2>Quick actions</h2></div>
+    <div class="card-body">
+      <div class="quick-actions">
+        <a href="{% url 'reporting:dataset_upload' %}" class="quick-action"><i data-lucide="upload" class="icon"></i> Upload dataset</a>
+        <a href="{% url 'reporting:analytics_index' %}" class="quick-action"><i data-lucide="chart-no-axes-combined" class="icon"></i> Explore charts</a>
+        <a href="{% url 'reporting:insights_index' %}" class="quick-action"><i data-lucide="scan-line" class="icon"></i> View insights</a>
+        <a href="{% url 'reporting:assistant_index' %}" class="quick-action"><i data-lucide="message-square" class="icon"></i> Ask assistant</a>
+      </div>
+      <div class="note-box mt-4">Insights are interpretations of computed statistics. Verify findings against source records before operational use.</div>
+    </div>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-header"><h2>Recent activity</h2></div>
+  <div class="card-body">
+    {% for item in activity %}
+    <div class="activity-row">
+      <span class="activity-dot {{ item.colour }}"></span>
+      <div class="grow">
+        <div class="list-title">{{ item.title }}</div>
+        <div class="list-meta">{{ item.detail }}</div>
+      </div>
+      <span class="meta">{{ item.time|date:"d M, H:i" }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

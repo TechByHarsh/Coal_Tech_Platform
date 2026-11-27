@@ -1,0 +1,29 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button type="button" class="icon-btn mobile-nav-toggle" id="mobileNavToggle" aria-label="Open navigation"><i data-lucide="menu" class="icon"></i></button>
+    <button type="button" class="icon-btn" id="sidebarToggle" aria-label="Collapse sidebar"><i data-lucide="panel-left" class="icon"></i></button>
+    <div class="breadcrumb">
+      <span>CoalReport AI</span>
+      <i data-lucide="chevron-right" class="icon icon-sm"></i>
+      {% block breadcrumb %}<strong>{% block page_title %}Workspace{% endblock %}</strong>{% endblock %}
+    </div>
+  </div>
+  <div class="topbar-right">
+    <a href="{% url 'reporting:dataset_upload' %}" class="btn btn-accent btn-sm"><i data-lucide="upload" class="icon icon-sm"></i> Upload dataset</a>
+    <div class="user-menu" id="userMenu">
+      <button type="button" class="user-trigger" id="userTrigger" aria-expanded="false">
+        <span class="avatar">{{ request.user.username|slice:":1"|upper }}</span>
+        <span class="name">{{ request.user.first_name|default:request.user.username }}</span>
+        <i data-lucide="chevron-down" class="icon icon-sm"></i>
+      </button>
+      <div class="dropdown" id="userDropdown">
+        <a href="{% url 'reporting:profile' %}" class="dropdown-item"><i data-lucide="user-round" class="icon icon-sm"></i> Profile</a>
+        <a href="{% url 'reporting:settings' %}" class="dropdown-item"><i data-lucide="settings" class="icon icon-sm"></i> Settings</a>
+        <div class="dropdown-sep"></div>
+        <form method="post" action="{% url 'reporting:logout' %}">{% csrf_token %}
+          <button type="submit" class="dropdown-item"><i data-lucide="log-out" class="icon icon-sm"></i> Logout</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</header>

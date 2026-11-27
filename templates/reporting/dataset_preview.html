@@ -1,0 +1,41 @@
+{% extends "app_base.html" %}
+{% load custom_filters %}
+{% block title %}Preview — {{ dataset.name }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'reporting:dataset_list' %}">Datasets</a> <i data-lucide="chevron-right" class="icon icon-sm"></i> <a href="{% url 'reporting:dataset_detail' dataset.pk %}">{{ dataset.name }}</a> <i data-lucide="chevron-right" class="icon icon-sm"></i> <strong>Preview</strong>{% endblock %}
+{% block page_content %}
+
+<div class="page-heading row-between wrap">
+  <div><h1>Dataset preview</h1><p>{{ dataset.name }} · {{ dataset.file_type|upper }} · uploaded {{ dataset.uploaded_at|date:"d M Y, H:i" }}</p></div>
+  <div class="row wrap">
+    <a href="{% url 'reporting:analytics' dataset.pk %}" class="btn btn-primary"><i data-lucide="chart-no-axes-combined" class="icon icon-sm"></i> View analytics</a>
+    <a href="{% url 'reporting:dataset_detail' dataset.pk %}" class="btn btn-outline">Dataset details</a>
+  </div>
+</div>
+
+<div class="stat-grid mb-4">
+  <article class="card stat-card"><div class="stat-top"><span class="stat-label">Rows</span></div><div class="stat-value">{{ dataset.record_count|format_number }}</div></article>
+  <article class="card stat-card"><div class="stat-top"><span class="stat-label">Columns</span></div><div class="stat-value">{{ dataset.column_count }}</div></article>
+  <article class="card stat-card"><div class="stat-top"><span class="stat-label">File size</span></div><div class="stat-value small-value">{{ dataset.file_size|filesizeformat }}</div></article>
+  <article class="card stat-card"><div class="stat-top"><span class="stat-label">Uploaded</span></div><div class="stat-value small-value">{{ dataset.uploaded_at|date:"d M Y" }}</div></article>
+</div>
+
+<section class="card">
+  <div class="card-header"><h2>First rows</h2><span class="badge badge-info">Up to 15 rows shown</span></div>
+  <div class="card-body">
+    {% if dataset.preview_data %}
+    <div class="table-wrap">
+      <table class="data-table preview-table">
+        <thead><tr>{% for column in dataset.column_names %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in dataset.preview_data %}
+          <tr>{% for column in dataset.column_names %}<td>{{ row|get_item:column|default_if_none:"—" }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state compact"><h3>No preview available</h3><p>Run analysis to generate a preview of this dataset.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

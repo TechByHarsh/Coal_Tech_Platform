@@ -1,0 +1,78 @@
+{% extends "app_base.html" %}
+{% block title %}Datasets — CoalReport AI{% endblock %}
+{% block page_title %}Datasets{% endblock %}
+{% block page_content %}
+
+<div class="page-heading row-between wrap">
+  <div><h1>My datasets</h1><p>Manage every file you have uploaded and analysed.</p></div>
+  <a href="{% url 'reporting:dataset_upload' %}" class="btn btn-primary"><i data-lucide="plus" class="icon icon-sm"></i> New upload</a>
+</div>
+
+<section class="card mb-4">
+  <div class="card-body row wrap">
+    <form method="get" class="row grow wrap" role="search">
+      <div class="search-bar grow"><i data-lucide="search" class="icon icon-sm"></i><input type="text" name="q" value="{{ query }}" placeholder="Search by dataset name…" aria-label="Search datasets"></div>
+      <select name="file_type" class="filter-select" aria-label="Filter by file type">
+        <option value="">All file types</option>
+        <option value="csv" {% if file_type == 'csv' %}selected{% endif %}>CSV</option>
+        <option value="xlsx" {% if file_type == 'xlsx' %}selected{% endif %}>XLSX</option>
+      </select>
+      <select name="sort" class="filter-select" aria-label="Sort datasets">
+        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
+        <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+        <option value="name" {% if sort == 'name' %}selected{% endif %}>Name A–Z</option>
+      </select>
+      <button type="submit" class="btn btn-outline">Apply</button>
+    </form>
+  </div>
+</section>
+
+<section class="card">
+  {% if datasets %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Dataset</th><th>Type</th><th class="num">Records</th><th class="num">Columns</th><th>Status</th><th>Uploaded</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for dataset in datasets %}
+        <tr>
+          <td class="cell-primary">{{ dataset.name }}</td>
+          <td><span class="badge">{{ dataset.file_type|upper }}</span></td>
+          <td class="num">{{ dataset.record_count }}</td>
+          <td class="num">{{ dataset.column_count }}</td>
+          <td><div class="row"><span class="state-dot {% if dataset.analysis_status == 'completed' %}state-complete{% elif dataset.analysis_status == 'failed' %}state-failed{% else %}state-pending{% endif %}"></span><span class="state-label">{{ dataset.get_analysis_status_display }}</span></div></td>
+          <td>{{ dataset.uploaded_at|date:"d M Y, H:i" }}</td>
+          <td>
+            <div class="row wrap">
+              <a href="{% url 'reporting:dataset_detail' dataset.pk %}" class="btn btn-outline btn-sm">Details</a>
+              <a href="{% url 'reporting:analytics' dataset.pk %}" class="btn btn-outline btn-sm">Analytics</a>
+              <form method="post" action="{% url 'reporting:generate_report' dataset.pk %}">{% csrf_token %}<button type="submit" class="btn btn-accent btn-sm">Report</button></form>
+              <button type="button" class="btn btn-danger btn-sm" data-confirm-target="delete-form-{{ dataset.pk }}">Delete</button>
+              <form id="delete-form-{{ dataset.pk }}" method="post" action="{% url 'reporting:dataset_delete' dataset.pk %}" class="hidden">{% csrf_token %}</form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><i data-lucide="database" class="icon icon-lg"></i></div>
+    <h3>{% if query or file_type %}No matching datasets{% else %}No datasets yet{% endif %}</h3>
+    <p>{% if query or file_type %}Try changing your search or filters.{% else %}Upload your first CSV or XLSX file to get started.{% endif %}</p>
+    <a href="{% url 'reporting:dataset_upload' %}" class="btn btn-primary">Upload dataset</a>
+  </div>
+  {% endif %}
+</section>
+
+<div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal">
+    <h3 id="confirmTitle">Delete this dataset?</h3>
+    <p>This also removes its analysis, chat history, generated reports and stored files. This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" id="confirmCancel">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirmAccept">Yes, delete</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

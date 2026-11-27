@@ -1,0 +1,35 @@
+{% extends "app_base.html" %}
+{% block title %}Profile — CoalReport AI{% endblock %}
+{% block breadcrumb %}<strong>Profile</strong>{% endblock %}
+{% block page_content %}
+
+<div class="page-heading"><h1>Your profile</h1><p>Update the personal details shown on your generated reports.</p></div>
+
+<div class="dash-grid">
+  <section class="card">
+    <div class="card-header"><h2>Account details</h2></div>
+    <div class="card-body">
+      {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors|striptags }}</div>{% endif %}
+      <form method="post" novalidate>{% csrf_token %}
+        {% include "partials/_form.html" %}
+        <button type="submit" class="btn btn-primary mt-2">Save changes</button>
+      </form>
+    </div>
+  </section>
+  <aside>
+    <section class="card">
+      <div class="card-header"><h2>Workspace summary</h2></div>
+      <div class="card-body">
+        <dl class="kv-list">
+          <dt>Username</dt><dd>{{ request.user.username }}</dd>
+          <dt>Datasets</dt><dd>{{ request.user.datasets.count }}</dd>
+          <dt>Reports</dt><dd>{{ request.user.reports.count }}</dd>
+          <dt>Member since</dt><dd>{{ request.user.date_joined|date:"d M Y" }}</dd>
+        </dl>
+        <div class="divider"></div>
+        <a href="{% url 'reporting:settings' %}" class="btn btn-outline btn-block">Security settings</a>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}
